@@ -1,7 +1,13 @@
 node_modules
 dist
+coverage
 .git
 .gitignore
 npm-debug.log*
 tests
-coverage
+docs
+my-demo
+.env
+env
+.claude
+demo-accounts.local.md

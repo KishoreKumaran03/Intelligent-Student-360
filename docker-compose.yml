@@ -1,29 +1,60 @@
 services:
-  student360-ai:
+  department360-mongo:
+    image: mongo:8.0
+    container_name: department360-mongo
+    # Reachable from this computer only (e.g. MongoDB Compass at mongodb://127.0.0.1:27018).
+    # 27018 avoids a clash with a locally installed MongoDB on 27017.
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27018}:27017"
+    volumes:
+      - department360-mongo-data:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  department360-ai:
     build:
       context: .
-      dockerfile: backend/Dockerfile
-    container_name: student360-local-ai
+      dockerfile: docker/api.Dockerfile
+    container_name: department360-local-ai
+    depends_on:
+      department360-mongo:
+        condition: service_healthy
     environment:
       AI_HOST: 0.0.0.0
-      OLLAMA_BASE_URL: http://host.docker.internal:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      MONGODB_URI: mongodb://department360-mongo:27017
+      MONGODB_DB: ${MONGODB_DB:-intelligent_student_360}
+      # Load sample-data/Intelligent_Student_360_Sample_Data.xlsx the first time the database is empty.
+      SEED_SAMPLE_ON_EMPTY: ${SEED_SAMPLE_ON_EMPTY:-true}
+      SESSION_HOURS: ${SESSION_HOURS:-24}
+      # Assistant: leave blank to configure it in the app. For Ollama on this computer use
+      # AI_PROVIDER=ollama and AI_BASE_URL=http://host.docker.internal:11434
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
       AI_REQUEST_TIMEOUT_MS: ${AI_REQUEST_TIMEOUT_MS:-60000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
-  student360-web:
+  department360-web:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: student360-demo-web
+      dockerfile: docker/web.Dockerfile
+    container_name: department360-demo-web
     ports:
-      - "3000:80"
+      - "${WEB_HOST_PORT:-8080}:80"
     restart: unless-stopped
     depends_on:
-      - student360-ai
+      - department360-ai
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 30s
       timeout: 3s
       retries: 3
+
+volumes:
+  department360-mongo-data:
