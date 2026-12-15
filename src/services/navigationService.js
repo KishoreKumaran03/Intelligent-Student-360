@@ -1,12 +1,12 @@
 import { students } from '../data/mock';
 const knownPages = new Set([
-    'Command Centre', 'My Student 360', 'Students', 'Faculty', 'Mentoring', 'Academic Intelligence',
-    'Competencies', 'Roadmaps & Journeys', 'Placement', 'Cases', 'Meetings',
+    'Command Centre', 'My Student 360', 'Students', 'Faculty', 'Faculty 360', 'Mentoring', 'Academic Intelligence',
+    'Roadmaps & Journeys', 'Placement', 'Cases', 'Meetings',
     'Requests & Approvals', 'Events & Activities', 'Resources', 'Reports',
-    'Data Import & Quality', 'Intelligence & Engagement', 'My Assigned Work', 'External Intelligence', 'Feedback', 'Alumni',
-    'My Academics', 'My Attendance', 'My Results', 'Event Reservations', 'My Projects', 'My Activities', 'Events & Competitions', 'Messages', 'Notifications', 'My Profile', 'My Settings',
+    'Data Import & Quality', 'My Assigned Work', 'External Intelligence', 'Alumni', 'Administration Centre',
+    'Academic Progress', 'My Academics', 'My Attendance', 'My Results', 'Event Reservations', 'My Projects', 'My Activities', 'Achievements & Research', 'Events & Competitions', 'Messages', 'My Profile', 'My Responsibilities', 'Shared With Me', 'My Settings',
     "Today's Schedule",
-    'Formal Meetings', 'Club & Faculty Roles', 'Club Space Requests', 'My Responsibilities',
+    'Formal Meetings', 'Review Matches', 'Club & Faculty Roles', 'Club Space Requests', 'My Responsibilities', 'Class Academic Progress', 'Class Trajectory & Development',
 ]);
 export function parseAppRoute(hash) {
     const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);

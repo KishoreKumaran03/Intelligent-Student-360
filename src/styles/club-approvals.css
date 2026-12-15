@@ -1,0 +1,36 @@
+/* Club & Lab Approvals: pieces specific to the request card. */
+
+.club-doc { border: 1px solid var(--line); border-radius: 13px; background: var(--paper-2); overflow: hidden; }
+.club-doc.missing { display: flex; align-items: center; gap: 8px; padding: 11px 13px; font-size: 13px; color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+.club-doc-toggle { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 13px; border: 0; background: transparent; color: var(--ink); text-align: left; font: inherit; }
+.club-doc-toggle:hover { background: color-mix(in srgb, var(--blue) 6%, transparent); }
+.club-doc-toggle > span:nth-child(2) { flex: 1; min-width: 0; }
+.club-doc-toggle b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.club-doc-toggle small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+.club-doc-toggle > svg { color: var(--muted); transition: transform .18s; flex: none; }
+.club-doc.open .club-doc-toggle > svg { transform: rotate(180deg); }
+.club-doc-icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bad-bg); color: #e5484d; }
+.club-doc-body { display: grid; gap: 12px; padding: 4px 16px 16px; border-top: 1px solid var(--line); background: var(--paper); }
+.club-doc-body h4 { margin: 14px 0 0; font-size: 14.5px; font-weight: 650; color: var(--ink); }
+.club-doc-body b { display: block; font-size: 11px; font-weight: 600; letter-spacing: .9px; text-transform: uppercase; color: var(--muted); }
+.club-doc-body p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.club-doc-body > small { font-size: 12px; color: var(--muted); }
+
+.club-decision { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 13px; color: var(--ok); background: var(--ok-bg); }
+.club-decision.tone-red { color: var(--bad); background: var(--bad-bg); }
+.club-decision svg { flex: none; margin-top: 1px; }
+.club-decision b { display: block; font-size: 13.5px; font-weight: 600; }
+.club-decision small { display: block; font-size: 12px; opacity: .85; margin-top: 1px; }
+.club-decision p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+
+.club-composer { display: grid; gap: 8px; padding: 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--paper-2); }
+.club-composer label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.app .club-composer textarea { width: 100%; resize: vertical; min-height: 64px; padding: 10px 12px; font: inherit; font-size: 13.5px; line-height: 1.5; }
+.club-composer-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.app .button-danger { background: linear-gradient(180deg, #f2564f, #dc3a34); border: 1px solid #cf3530; color: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .12), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.app .button-danger:hover:not(:disabled) { background: linear-gradient(180deg, #e94a44, #c9302b); }
+
+.kit-cards.list .club-card .kit-list-meta { min-width: 0; }
+.club-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: nowrap; }
+@media (max-width: 480px) { .club-actions { flex-wrap: wrap; margin-left: 0; } }

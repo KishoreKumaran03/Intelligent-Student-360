@@ -10,15 +10,15 @@
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.45;
   resize: vertical;
 }
 
 .drawer .meeting-form textarea:focus {
   outline: none;
-  border-color: #8ba4ed;
-  box-shadow: 0 0 0 2px #315bce18;
+  border-color: #939cf2;
+  box-shadow: 0 0 0 2px #4f5ae818;
 }
 
 .drawer .meeting-form input[type='file'] {

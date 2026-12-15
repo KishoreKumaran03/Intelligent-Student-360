@@ -13,7 +13,7 @@ export function generateStudentSignals(records, now = new Date('2026-09-25T09:42
 } return generated; }
 function allSignals() { const saved = readDemoState(KEY, []); if (saved.length)
     return saved; const initial = generateStudentSignals(students); writeDemoState(KEY, initial); return initial; }
-export function listSignals(role) { return allSignals().filter(signal => authorizationService.canAccessStudent(role, signal.entityId)); }
+export function listSignals(role) { return allSignals().filter(signal => authorizationService.canAccessStudent(role, signal.entityId) && (signal.title !== 'Attendance below review threshold' || role === 'Tutor')); }
 export function updateSignal(id, update, role) { const current = allSignals(); const signal = current.find(x => x.id === id); if (!signal)
     throw new Error(`Signal ${id} not found`); assertCapability(role, 'case.update.assigned', { studentId: signal.entityId, departmentId: 'CSE' }); const next = { ...signal, ...update }; writeDemoState(KEY, current.map(x => x.id === id ? next : x)); return next; }
 const transitions = { new: ['assigned', 'dismissed'], assigned: ['in_progress', 'dismissed'], in_progress: ['resolved', 'assigned'], dismissed: ['new'], resolved: [] };

@@ -1,13 +1,29 @@
 import { students } from '../data/mock';
 import { actorForRole, assertCapability } from './authorizationService';
 import { readDemoState, writeDemoState } from '../utils/storage';
+import { dataStore } from './dataStore';
 const KEY = 'resource.reservations';
+const seededReservations = [
+    { id: 'LAB-DEMO-021', resourceId: 'innovation-lab-2', resourceName: 'Innovation Lab 2', studentId: '22CS041', studentName: 'Aarav Menon', date: '2026-10-29', slot: '2:00–4:00 PM', purpose: 'GitHub Campus Club project showcase setup and live demonstrations.', status: 'Requested', createdAt: '2026-10-20T11:00:00+05:30' },
+    { id: 'LAB-DEMO-022', resourceId: 'systems-lab-a', resourceName: 'Systems Lab A', studentId: '22CS067', studentName: 'Ishaan Kumar', date: '2026-11-04', slot: '10:00 AM–12:00 PM', purpose: 'Your Right Club digital safety workshop with a guided security lab exercise.', status: 'Requested', createdAt: '2026-10-21T15:10:00+05:30' },
+    { id: 'LAB-DEMO-018', resourceId: 'systems-lab-a', resourceName: 'Systems Lab A', studentId: '22CS041', studentName: 'Aarav Menon', date: '2026-10-14', slot: '2:00–4:00 PM', purpose: 'Club coding practice session.', status: 'Approved', decisionNote: 'Approved; leave the workstations reset for the next class.', createdAt: '2026-10-07T13:20:00+05:30' },
+];
 export const labResources = [
     { id: 'innovation-lab-2', name: 'Innovation Lab 2', seats: 72, owner: 'CSE Department', available: true, features: 'Workstations · projector · Linux' },
     { id: 'systems-lab-a', name: 'Systems Lab A', seats: 64, owner: 'CSE Department', available: true, features: 'Workstations · network lab' },
     { id: 'central-lab-1', name: 'Central Lab 1', seats: 90, owner: 'Central Facilities', available: false, features: 'Reserved · CS305 practical' },
 ];
-function all() { return readDemoState(KEY, []); }
+// Labs and rooms come from the shared database (Lab & Resource Information sheet) when loaded;
+// the list above is the fallback. The array is refilled in place so existing imports stay live.
+const fallbackResources = labResources.map(item => ({ ...item }));
+function refreshResources() {
+    const rows = dataStore.getResources();
+    const next = rows.length ? rows.map(row => ({ id: row.id, name: row.name, seats: row.capacity ?? row.seats ?? 0, owner: row.department || row.owner || 'Department', available: row.available ?? !/reserved|unavailable|closed|maintenance/i.test(row.availability || ''), features: [row.type, row.location, row.availability].filter(Boolean).join(' · ') || row.features || '' })) : fallbackResources;
+    labResources.splice(0, labResources.length, ...next);
+}
+refreshResources();
+dataStore.subscribe(refreshResources);
+function all() { const rows = readDemoState(KEY, seededReservations); const additions = seededReservations.filter(item => !rows.some(row => row.id === item.id)); if (!additions.length) return rows; const merged = [...rows, ...additions]; writeDemoState(KEY, merged); return merged; }
 export const resourceReservationService = {
     resources: labResources,
     list(role, actorId) {

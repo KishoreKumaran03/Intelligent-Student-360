@@ -5,17 +5,17 @@ import { notificationService } from './notificationService';
 const CASES = 'workflow.cases', REQUESTS = 'workflow.requests', MEETINGS = 'workflow.meetings', AUDIT = 'workflow.audit';
 const caseTransitions = { Open: ['Assigned', 'In progress', 'Escalated', 'Closed'], Assigned: ['In progress', 'Escalated', 'Closed'], 'In progress': ['Assigned', 'Awaiting student', 'Awaiting faculty', 'Resolved', 'Escalated', 'Closed'], 'Awaiting student': ['In progress', 'Escalated', 'Closed'], 'Awaiting faculty': ['In progress', 'Escalated', 'Closed'], Escalated: ['In progress', 'Resolved', 'Closed'], Resolved: ['Closed', 'In progress'], Closed: [] };
 const studentIdByName = (name) => students.find(student => student.name === name)?.id;
-function requestScope(item) { const kind = String(item.type || '').toLowerCase(); return { requestId: item.id, studentId: item.studentId || studentIdByName(item.who), studentName: item.who, requestType: item.type, requestStatus: item.status, departmentId: 'CSE', domain: kind.includes('attendance') ? 'attendance' : kind.includes('document') ? 'documents' : kind.includes('record') ? 'records' : kind.includes('event') || kind.includes('od') ? 'events' : 'requests' }; }
+function requestScope(item) { const kind = String(item.type || '').toLowerCase(); return { requestId: item.id, studentId: item.studentId || studentIdByName(item.who), studentName: item.who, requestType: item.type, requestStatus: item.status, workflowStage: item.workflowStage, escalated: item.escalated, departmentId: 'CSE', domain: kind.includes('attendance') ? 'attendance' : kind.includes('document') ? 'documents' : kind.includes('record') ? 'records' : kind.includes('event') || kind.includes('od') ? 'events' : 'requests' }; }
 function caseScope(item) { return { caseId: item.id, studentId: item.studentId || studentIdByName(item.student), studentName: item.student, ownerId: item.owner, departmentId: 'CSE' }; }
 function meetingScope(item) { return { studentId: item.studentId || students.find(s => item.title?.includes(s.name))?.id, studentName: item.studentName, ownerId: item.owner, departmentId: 'CSE' }; }
 function audit(entityType, entityId, action, role, note, actorId) { const events = readDemoState(AUDIT, []); const event = { id: crypto.randomUUID(), entityType, entityId, action, actorRole: role, actorId: actorId || actorForRole(role).actorId, at: new Date().toISOString(), note }; writeDemoState(AUDIT, [event, ...events]); return event; }
 function routeDecisionCapability(role, item) {
     const kind = String(item.type || '').toLowerCase();
-    if (role === 'Tutor' && (kind.includes('mentor') || kind.includes('mentoring')))
+    if (role === 'Tutor' && (kind.includes('mentor') || kind.includes('mentoring') || kind.includes('leave') || kind.includes('od') || kind.includes('exemption') || kind.includes('attendance exemption')))
         return 'request.decide.mentor';
     if (role === 'Faculty' && (kind.includes('attendance') || kind.includes('assessment') || kind.includes('academic') || kind.includes('project')))
         return 'request.decide.academic';
-    if (role === 'HOD' && (kind.includes('od') || kind.includes('event') || kind.includes('leave') || kind.includes('department') || kind.includes('placement') || kind.includes('grievance') || kind.includes('escalat')))
+    if (role === 'HOD' && (kind.includes('event') || kind.includes('lab booking') || kind.includes('laboratory') || kind.includes('department') || kind.includes('placement') || kind.includes('grievance') || kind.includes('escalat')))
         return 'request.decide.department';
     if (role === 'Office' && (kind.includes('document') || kind.includes('record') || kind.includes('administrative')))
         return 'request.process.office';
@@ -86,7 +86,7 @@ export const workflowService = {
         throw new Error('Requests can only be submitted by a student for their own record.'); if (!input.reason.trim())
         throw new Error('A reason is required.'); if (typeof input.supportingDocument === 'object' && (input.supportingDocument.size > 1024 * 1024 || !input.supportingDocument.dataUrl.startsWith('data:')))
         throw new Error('Supporting files must be valid and 1 MB or smaller.'); const student = students.find(s => s.id === actor.actorId); if (!student)
-        throw new Error('Student profile was not found.'); const id = `REQ-${String(Math.floor(100 + Math.random() * 899)).padStart(3, '0')}`; const item = { id, who: student.name, studentId: student.id, type: input.type, date: new Date().toLocaleDateString(), status: 'Under review', reason: input.reason, reviewer: routeReviewer(input.type), timeline: [{ decision: 'Submitted', note: 'Request submitted by student', at: new Date().toISOString(), actor: actor.actorId }], supportingDocument: input.supportingDocument || null, departmentId: actor.departmentId }; writeDemoState(REQUESTS, [item, ...currentRequests()]); audit('request', id, 'submitted', role, input.reason, actor.actorId); return item; },
+        throw new Error('Student profile was not found.'); const id = `REQ-${String(Math.floor(100 + Math.random() * 899)).padStart(3, '0')}`; const reviewer = routeReviewer(input.type); const item = { id, who: student.name, studentId: student.id, type: input.type, date: new Date().toLocaleDateString(), status: 'Under review', reason: input.reason, reviewer, workflowStage: `${reviewer} review`, escalated: false, timeline: [{ decision: 'Submitted', note: `Submitted to assigned ${reviewer} for first review`, at: new Date().toISOString(), actor: actor.actorId }], supportingDocument: input.supportingDocument || null, departmentId: actor.departmentId }; writeDemoState(REQUESTS, [item, ...currentRequests()]); audit('request', id, 'submitted_to_assigned_reviewer', role, input.reason, actor.actorId); return item; },
     updateOwnRequest(id, action, value, role, actorId) { const items = currentRequests(); const item = items.find(x => x.id === id); if (!item)
         throw new Error('Request not found.'); const scope = requestScope(item); const capability = action === 'cancel' ? 'request.cancel.self' : 'request.update.self'; assertCapability(role, capability, scope, actorId); if (['Approved', 'Rejected', 'Completed', 'Cancelled'].includes(item.status))
         throw new Error('This request is no longer editable.'); const text = typeof value === 'string' ? value : value?.name; if (!text?.trim())
@@ -98,6 +98,7 @@ export const workflowService = {
         throw new Error('This request is already finalized.'); if (!note.trim())
         throw new Error('A decision rationale is required.'); if (item.studentId === actorId || studentIdByName(item.who) === actorId)
         throw new Error('A requester cannot decide their own request.'); const next = decision === 'Needs information' ? 'Needs information' : decision; const updated = { ...item, status: next, timeline: [...(item.timeline || []), { decision: next, note, at: new Date().toISOString(), actor: actorId || actorForRole(role).actorId }] }; writeDemoState(REQUESTS, items.map(x => x.id === id ? updated : x)); audit('request', id, next.toLowerCase(), role, note, actorId); return updated; },
+    escalateRequest(id, note, role, actorId) { const items = currentRequests(); const item = items.find(x => x.id === id); if (!item) throw new Error('Request not found.'); assertCapability(role, 'request.escalate.assigned', requestScope(item), actorId); if (!note?.trim()) throw new Error('An escalation note is required.'); const updated = { ...item, escalated: true, workflowStage: 'Awaiting HOD decision', reviewer: 'HOD', status: 'Awaiting HOD decision', timeline: [...(item.timeline || []), { decision: 'Escalated to HOD', note: note.trim(), at: new Date().toISOString(), actor: actorId || actorForRole(role).actorId }] }; writeDemoState(REQUESTS, items.map(x => x.id === id ? updated : x)); audit('request', id, 'escalated_to_hod', role, note.trim(), actorId); return updated; },
     completeRequest(id, note, role, actorId) { const items = currentRequests(); const item = items.find(x => x.id === id); if (!item)
         throw new Error('Request not found.'); assertCapability(role, 'request.decide.department', requestScope(item), actorId); if (item.status !== 'Approved')
         throw new Error('Only an approved request can be marked completed.'); if (!note.trim())
@@ -146,8 +147,15 @@ export const workflowService = {
     listAuditEvents(role, actorId) { if (role !== 'HOD')
         throw new Error('Only department leadership can review the department audit log.'); return readDemoState(AUDIT, []).filter(event => event.actorRole === role || actorId === actorForRole('HOD').actorId); },
 };
-function routeReviewer(type) { const kind = type.toLowerCase(); if (kind.includes('mentor'))
-    return 'Tutor'; if (kind.includes('grievance') || kind.includes('escalat'))
-    return 'HOD'; if (kind.includes('attendance') || kind.includes('academic') || kind.includes('project'))
-    return 'Faculty'; if (kind.includes('document') || kind.includes('record'))
-    return 'Office'; return 'HOD'; }
+function routeReviewer(type) {
+    const kind = type.toLowerCase();
+    if (kind.includes('mentor') || kind.includes('leave') || kind.includes('od') || kind.includes('exemption') || kind.includes('attendance exemption') || kind.includes('support'))
+        return 'Tutor';
+    if (kind.includes('grievance') || kind.includes('escalat') || kind.includes('event') || kind.includes('lab booking') || kind.includes('laboratory'))
+        return 'HOD';
+    if (kind.includes('attendance') || kind.includes('academic') || kind.includes('project') || kind.includes('competition') || kind.includes('internship'))
+        return 'Faculty';
+    if (kind.includes('document') || kind.includes('record'))
+        return 'Office';
+    return 'Tutor';
+}

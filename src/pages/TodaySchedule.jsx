@@ -1,6 +1,6 @@
 import { CalendarDays, CheckCircle2, Circle, Clock3, Users } from 'lucide-react';
-import { workflowService } from './services/workflowService';
-import { workAssignmentService } from './services/workAssignmentService';
+import { workflowService } from '../services/workflowService';
+import { workAssignmentService } from '../services/workAssignmentService';
 
 const seeds = {
   HOD: [

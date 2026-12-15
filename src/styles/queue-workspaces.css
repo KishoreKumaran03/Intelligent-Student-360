@@ -1,0 +1,30 @@
+/* Requests and meetings queues: pieces beyond the shared workspace kit. */
+
+.kit-avatar.queue-avatar { width: 44px; height: 44px; font-size: 13.5px; }
+.app .queue-note { width: 100%; height: 40px; padding: 0 12px; }
+.queue-inline { display: flex; gap: 8px; align-items: center; }
+.app .queue-inline input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; }
+
+.queue-when { flex: none; min-width: 84px; max-width: 120px; padding: 10px 12px; border-radius: 14px; text-align: center; background: var(--blue-lite); color: var(--blue); }
+.queue-when b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+.queue-when small { display: block; font-size: 12px; margin-top: 2px; opacity: .85; }
+
+.queue-outcome { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 13px; color: var(--ok); background: var(--ok-bg); }
+.queue-outcome svg { flex: none; margin-top: 1px; }
+.queue-outcome b { display: block; font-size: 13.5px; }
+.queue-outcome p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+
+.queue-hero {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 24px 26px; border-radius: 18px; color: #fff;
+  background: radial-gradient(520px 260px at 100% 0%, rgba(167, 139, 250, .55), transparent 60%), linear-gradient(120deg, #2b2f77, #3f48cc 55%, #5b46d6);
+  box-shadow: 0 16px 40px rgba(63, 72, 204, .25);
+}
+.queue-hero > div { flex: 1 1 280px; min-width: 0; }
+.app .queue-hero .eyebrow { color: rgba(255, 255, 255, .72); }
+.app .queue-hero h2 { margin: 6px 0 4px; color: #fff; font: 700 21px/1.25 var(--font-sans); letter-spacing: -.5px; }
+.queue-hero p { margin: 0; font-size: 14px; color: rgba(255, 255, 255, .82); }
+.queue-hero-icon { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); }
+.app .queue-hero .button-primary { background: #fff; color: #3f48cc; border-color: #fff; box-shadow: 0 6px 16px rgba(16, 24, 40, .2); }
+.app .queue-hero .button-primary:hover:not(:disabled) { background: #f3f4ff; }
+
+.kit-cards.list .queue-when { min-width: 72px; padding: 7px 10px; }

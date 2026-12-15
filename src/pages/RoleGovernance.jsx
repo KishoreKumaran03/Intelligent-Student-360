@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Check, Clock3, Plus, ShieldCheck } from 'lucide-react';
-import { roleAssignmentService } from './services/roleAssignmentService';
-import { students } from './data/mock';
-import { departmentFaculty } from './services/workAssignmentService';
-import { notificationService } from './services/notificationService';
+import { roleAssignmentService } from '../services/roleAssignmentService';
+import { students } from '../data/mock';
+import { departmentFaculty } from '../services/workAssignmentService';
+import { notificationService } from '../services/notificationService';
 
 export default function RoleGovernance({role,onAction}){
  const [items,setItems]=useState(()=>roleAssignmentService.list('HOD'));

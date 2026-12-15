@@ -1,0 +1,28 @@
+/* Pop-up cards for notifications that arrive while the tab is in front */
+.live-cards { position: fixed; right: 24px; bottom: 84px; z-index: 80; width: min(380px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; }
+.live-card { position: relative; display: flex; gap: 12px; padding: 14px 40px 14px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); box-shadow: 0 18px 48px rgba(15, 20, 35, .2); font-family: var(--font-sans); animation: live-in .22s ease-out; }
+.live-card.urgent { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+.live-card-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--paper-2); color: var(--blue); }
+.live-card-body { min-width: 0; }
+.live-card-body b { display: block; font-size: 14px; font-weight: 650; }
+.live-card-body p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+.live-card-actions { display: flex; gap: 8px; margin-top: 10px; }
+.live-card-actions button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); font: 600 12.5px var(--font-sans); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.live-card-actions .live-card-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.live-card-close { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.live-card-close:hover { background: var(--paper-2); }
+@keyframes live-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .live-card { animation: none; } }
+
+/* Notifications drawer: tabs and the live activity feed */
+.app .drawer-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper-2); width: max-content; }
+.app .drawer-tabs button { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 13px var(--font-sans); cursor: pointer; }
+.app .drawer-tabs button.selected { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.app .desktop-alerts { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin-bottom: 12px; border-radius: 14px; border: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); }
+.app .activity-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.app .activity-entry { display: flex; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--line); animation: live-in .2s ease-out; }
+.app .activity-entry .presence-avatar { margin: 0; flex: none; }
+.app .activity-entry .presence-avatar::after { display: none; }
+.app .activity-entry p { margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.4; }
+.app .activity-entry small { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.app .freshness .live-dot.polling { background: #f59e0b; box-shadow: none; animation: none; }

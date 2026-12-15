@@ -1,0 +1,7 @@
+# Local-only files
+.env
+demo-accounts.local.md
+.claude
+my-demo
+node_modules
+docs
